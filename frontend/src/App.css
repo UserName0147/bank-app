@@ -16,7 +16,7 @@ body {
   min-height: 100vh;
 }
 
-/* ---------- LOGIN PAGE ---------- */
+/* ---------- АВТОРИЗАЦИЯ ---------- */
 .bank-container {
   max-width: 450px;
   margin: 50px auto;
@@ -115,7 +115,7 @@ input:focus {
   word-break: break-word;
 }
 
-/* ---------- DASHBOARD ---------- */
+/* ---------- ДАШБОРД ---------- */
 .dashboard {
   min-height: 100vh;
   background: #1a1a2e;
@@ -153,12 +153,13 @@ input:focus {
   gap: 20px;
 }
 
-/* ---------- CARDS ---------- */
+/* ---------- КАРТЫ ---------- */
 .cards-section h2,
 .transfer-section h2,
 .transactions-section h2 {
   font-size: 20px;
   margin-bottom: 12px;
+  color: #e94560;
 }
 
 .cards-list {
@@ -175,6 +176,7 @@ input:focus {
   cursor: pointer;
   transition: 0.3s;
   touch-action: manipulation;
+  position: relative;
 }
 
 .card:active {
@@ -184,6 +186,7 @@ input:focus {
 .card.selected {
   border: 3px solid #ffd700;
   box-shadow: 0 0 25px rgba(255, 215, 0, 0.5);
+  transform: scale(1.02);
 }
 
 .card-number {
@@ -207,20 +210,16 @@ input:focus {
 }
 
 .card .btn-small {
-  background: rgba(255,255,255,0.2);
+  background: rgba(255,255,255,0.25);
   color: white;
   margin-top: 5px;
 }
 
-/* ---------- TRANSFER ---------- */
+/* ---------- ПЕРЕВОД ---------- */
 .transfer-section {
   background: #16213e;
   padding: 20px;
   border-radius: 16px;
-}
-
-.transfer-section h2 {
-  color: #e94560;
 }
 
 .transfer-section p {
@@ -239,15 +238,11 @@ input:focus {
   margin-top: 10px;
 }
 
-/* ---------- TRANSACTIONS ---------- */
+/* ---------- ТРАНЗАКЦИИ ---------- */
 .transactions-section {
   background: #16213e;
   padding: 20px;
   border-radius: 16px;
-}
-
-.transactions-section h2 {
-  color: #e94560;
 }
 
 .transactions-list {
@@ -263,6 +258,11 @@ input:focus {
   background: #1a1a2e;
   border-radius: 12px;
   margin-bottom: 8px;
+  transition: 0.2s;
+}
+
+.transaction:hover {
+  background: #222240;
 }
 
 .transaction-icon {
@@ -305,64 +305,79 @@ input:focus {
   padding: 30px;
 }
 
-/* ---------- MOBILE ---------- */
+/* ---------- СКРОЛЛБАР ---------- */
+.transactions-list::-webkit-scrollbar {
+  width: 5px;
+}
+
+.transactions-list::-webkit-scrollbar-track {
+  background: #1a1a2e;
+  border-radius: 10px;
+}
+
+.transactions-list::-webkit-scrollbar-thumb {
+  background: #e94560;
+  border-radius: 10px;
+}
+
+/* ---------- МОБИЛЬНАЯ ВЕРСИЯ ---------- */
 @media (max-width: 768px) {
   .bank-container {
     margin: 20px 10px;
     padding: 25px 15px;
   }
-  
+
   h1 {
     font-size: 28px;
   }
-  
+
   .dashboard-header {
     padding: 12px 15px;
   }
-  
+
   .dashboard-header h1 {
     font-size: 20px;
   }
-  
+
   .user-info {
     font-size: 12px;
   }
-  
+
   .cards-list {
     grid-template-columns: 1fr;
   }
-  
+
   .card {
     padding: 18px;
   }
-  
+
   .card-number {
     font-size: 16px;
   }
-  
+
   .card-balance {
     font-size: 24px;
   }
-  
+
   .auth-buttons {
     flex-direction: column;
     gap: 8px;
   }
-  
+
   .btn-secondary {
     margin-left: 0;
   }
-  
+
   .transfer-section,
   .transactions-section {
     padding: 15px;
   }
-  
+
   input {
     padding: 12px;
     font-size: 16px;
   }
-  
+
   .btn {
     padding: 12px 20px;
     font-size: 15px;
@@ -374,16 +389,16 @@ input:focus {
     margin: 10px 5px;
     padding: 20px 12px;
   }
-  
+
   h1 {
     font-size: 24px;
   }
-  
+
   .card-number {
     font-size: 14px;
     letter-spacing: 1px;
   }
-  
+
   .card-balance {
     font-size: 22px;
   }

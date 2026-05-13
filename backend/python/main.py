@@ -15,13 +15,13 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Хранилище (в реальном проекте - БД)
+# ========== ХРАНИЛИЩЕ ==========
 users_db = {}
 accounts_db = {}
 transactions_db = []
 cards_db = {}
 
-# Модели
+# ========== МОДЕЛИ ==========
 class UserRegister(BaseModel):
     username: str
     password: str
@@ -37,22 +37,19 @@ class TransferRequest(BaseModel):
     amount: float
     comment: Optional[str] = ""
 
-class CardCreate(BaseModel):
-    card_type: str  # "debit" или "credit"
-
-# Генерация номера карты
+# ========== УТИЛИТЫ ==========
 def generate_card_number():
     return "4276" + "".join([str(uuid.uuid4().int)[:4] for _ in range(3)])
 
-# Регистрация
+# ========== РЕГИСТРАЦИЯ ==========
 @app.post("/api/register")
 def register(user: UserRegister):
     if user.username in users_db:
         raise HTTPException(status_code=400, detail="Пользователь уже существует")
-    
+
     user_id = str(uuid.uuid4())[:8]
     password_hash = hashlib.sha256(user.password.encode()).hexdigest()
-    
+
     users_db[user.username] = {
         "id": user_id,
         "username": user.username,
@@ -60,10 +57,9 @@ def register(user: UserRegister):
         "full_name": user.full_name,
         "created_at": datetime.now().isoformat()
     }
-    
-    # Создаём счёт
+
     card_number = generate_card_number()
-    accounts_db[card_number] = {
+    account_data = {
         "user_id": user_id,
         "username": user.username,
         "card_number": card_number,
@@ -71,9 +67,10 @@ def register(user: UserRegister):
         "card_type": "debit",
         "created_at": datetime.now().isoformat()
     }
-    
-    cards_db[card_number] = accounts_db[card_number]
-    
+
+    accounts_db[card_number] = account_data
+    cards_db[card_number] = account_data
+
     return {
         "message": "Регистрация успешна",
         "user_id": user_id,
@@ -81,19 +78,19 @@ def register(user: UserRegister):
         "balance": 0.0
     }
 
-# Вход
+# ========== ВХОД ==========
 @app.post("/api/login")
 def login(user: UserLogin):
     if user.username not in users_db:
         raise HTTPException(status_code=401, detail="Неверный логин или пароль")
-    
+
     password_hash = hashlib.sha256(user.password.encode()).hexdigest()
     if users_db[user.username]["password"] != password_hash:
         raise HTTPException(status_code=401, detail="Неверный логин или пароль")
-    
+
     user_data = users_db[user.username]
     user_cards = {k: v for k, v in cards_db.items() if v["username"] == user.username}
-    
+
     return {
         "message": "Вход выполнен",
         "user": {
@@ -102,17 +99,20 @@ def login(user: UserLogin):
             "full_name": user_data["full_name"]
         },
         "cards": list(user_cards.values()),
-        "transactions": [t for t in transactions_db if t["from_card"] in user_cards or t["to_card"] in user_cards]
+        "transactions": [
+            t for t in transactions_db
+            if t["from_card"] in user_cards or t["to_card"] in user_cards
+        ]
     }
 
-# Получить баланс
+# ========== БАЛАНС ==========
 @app.get("/api/balance/{card_number}")
 def get_balance(card_number: str):
     if card_number not in cards_db:
         raise HTTPException(status_code=404, detail="Карта не найдена")
     return {"card_number": card_number, "balance": cards_db[card_number]["balance"]}
 
-# Перевод денег
+# ========== ПЕРЕВОД ==========
 @app.post("/api/transfer")
 def transfer_money(transfer: TransferRequest):
     if transfer.from_card not in cards_db:
@@ -121,16 +121,16 @@ def transfer_money(transfer: TransferRequest):
         raise HTTPException(status_code=404, detail="Карта получателя не найдена")
     if transfer.amount <= 0:
         raise HTTPException(status_code=400, detail="Сумма должна быть положительной")
-    
+
     from_card = cards_db[transfer.from_card]
     to_card = cards_db[transfer.to_card]
-    
+
     if from_card["balance"] < transfer.amount:
         raise HTTPException(status_code=400, detail="Недостаточно средств")
-    
+
     from_card["balance"] -= transfer.amount
     to_card["balance"] += transfer.amount
-    
+
     transaction = {
         "id": str(uuid.uuid4())[:8],
         "from_card": transfer.from_card,
@@ -141,36 +141,36 @@ def transfer_money(transfer: TransferRequest):
         "from_user": from_card["username"],
         "to_user": to_card["username"]
     }
-    
+
     transactions_db.append(transaction)
-    
+
     return {
         "message": "Перевод выполнен успешно",
         "transaction": transaction,
         "new_balance": from_card["balance"]
     }
 
-# История транзакций
+# ========== ИСТОРИЯ ==========
 @app.get("/api/transactions/{card_number}")
 def get_transactions(card_number: str):
     if card_number not in cards_db:
         raise HTTPException(status_code=404, detail="Карта не найдена")
-    
+
     user_transactions = [
-        t for t in transactions_db 
+        t for t in transactions_db
         if t["from_card"] == card_number or t["to_card"] == card_number
     ]
-    
+
     return {"transactions": user_transactions}
 
-# Пополнить баланс (для демо)
+# ========== ПОПОЛНЕНИЕ (ДЕМО) ==========
 @app.post("/api/deposit/{card_number}")
 def deposit(card_number: str, amount: float = 1000):
     if card_number not in cards_db:
         raise HTTPException(status_code=404, detail="Карта не найдена")
-    
+
     cards_db[card_number]["balance"] += amount
-    
+
     transaction = {
         "id": str(uuid.uuid4())[:8],
         "from_card": "BANK",
@@ -182,8 +182,12 @@ def deposit(card_number: str, amount: float = 1000):
         "to_user": cards_db[card_number]["username"]
     }
     transactions_db.append(transaction)
-    
-    return {"message": f"Баланс пополнен на {amount} ₽", "new_balance": cards_db[card_number]["balance"]}
+
+    return {
+        "message": f"Баланс пополнен на {amount} ₽",
+        "new_balance": cards_db[card_number]["balance"]
+    }
+
 
 if __name__ == "__main__":
     import uvicorn
