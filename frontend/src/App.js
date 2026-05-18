@@ -15,7 +15,7 @@ function App() {
   const [transferComment, setTransferComment] = useState('');
   const [message, setMessage] = useState('');
 
-  const API = 'http://localhost:8000';
+  const API = 'https://bank-api-cdko.onrender.com';
 
   // *** РЕГИСТРАЦИЯ ***
   const handleRegister = async () => {
